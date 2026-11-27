@@ -1,0 +1,27 @@
+RewriteEngine On
+
+# Redirect legacy duplicated Dutch paths.
+RewriteCond %{THE_REQUEST} \s/+nl/nl(?:/|\.html|[?\s]) [NC]
+RewriteRule ^nl/nl(?:\.html|/(.*))?/?$ /nl/$1 [R=301,L,NE]
+
+# These captured pages are Drupal 404s; send their old URLs to the actual site.
+RewriteRule ^nl/(en|fr|es)/www\.fysiodynamics(?:\.html)?$ https://www.fysiodynamics.be/ [R=301,L]
+RewriteRule ^(nl|en|fr|es)/www\.fysiodynamics(?:\.html)?$ https://www.fysiodynamics.be/ [R=301,L]
+
+# Redirect legacy translated paths out of the old /nl/ container.
+RewriteCond %{THE_REQUEST} \s/+nl/(en|fr|es)(?:/|\.html|[?\s]) [NC]
+RewriteRule ^nl/(en|fr|es)\.html$ /$1/ [R=301,L]
+RewriteCond %{THE_REQUEST} \s/+nl/(en|fr|es)(?:/|\.html|[?\s]) [NC]
+RewriteRule ^nl/(en|fr|es)/(.+)$ /$1/$2 [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+nl/(en|fr|es)(?:/|\.html|[?\s]) [NC]
+RewriteRule ^nl/(en|fr|es)/?$ /$1/ [R=301,L]
+
+# Redirect direct .html requests to the same path without the extension.
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html(?:[?\s]) [NC]
+RewriteRule ^(.+)\.html$ /$1 [R=301,L,NE]
+
+# Serve the matching HTML file for extensionless URLs.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
